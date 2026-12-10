@@ -1,0 +1,14 @@
+# Тесты на заглушках API игры, обычная и отладочная сборка, упаковка в .pak.
+# Шаги общие для всех аддонов: https://github.com/sbulatnikov/allods-addon-ci
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:   # те же проверки и сборка — перед выпуском (release.yml)
+
+jobs:
+  test:
+    uses: sbulatnikov/allods-addon-ci/.github/workflows/ci.yml@v1
+    with:
+      pip: numpy pillow
