@@ -10,5 +10,3 @@ on:
 jobs:
   test:
     uses: sbulatnikov/allods-addon-ci/.github/workflows/ci.yml@v1
-    with:
-      pip: numpy pillow
