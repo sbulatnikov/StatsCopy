@@ -2,3 +2,4 @@
 * -text
 # Промо-картинки — через Git LFS (после клонирования: git lfs install)
 release/promo/** filter=lfs diff=lfs merge=lfs -text
+release/changes.md text eol=lf

@@ -1,5 +1,5 @@
 Global("SC", {})
-SC.VERSION = "0.1.5"
+SC.VERSION = "0.1.6"
 
 function SC.Now()
     return common.GetMsFromDateTime(common.GetLocalDateTime())
