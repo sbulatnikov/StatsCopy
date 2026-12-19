@@ -38,4 +38,5 @@ for path in OUT.rglob('*.xdb'):
         ref = element.get('href', '')
         if ref and not ref.startswith('/'):
             assert (path.parent / ref.split('#')[0]).is_file(), (path, ref)
+(OUT / 'addon-manifest.json').write_bytes((ROOT / 'addon-manifest.json').read_bytes())
 print(f'StatsCopy {version}: {OUT}')
