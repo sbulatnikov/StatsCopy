@@ -52,6 +52,7 @@ local function fixture(loadedPanel, savedConfig)
         GetPosConverterParams=function() return {realSizeX=1920,realSizeY=1080,fullVirtualSizeX=1920,fullVirtualSizeY=1080} end,
         SetCursor=function() end,
         SendUserModsEvent=function(event,params) assert(event=="AOPANEL_SEND_ADDON"); f.sent[#f.sent+1]=params end,
+        GetAddonMainForm=function(name) if name==loadedPanel then return f.form end end,
         GetAddonInfo=function(name) return name==loadedPanel and {state=ADDON_STATE_LOADED} or nil end,
         RegisterReactionHandler=function(fn,event) assert(not f.reactions[event]); f.reactions[event]=fn end,
         RegisterEventHandler=function(fn,event) assert(not f.events[event]); f.events[event]=fn end,
@@ -136,6 +137,30 @@ end)
 for _, name in ipairs({"UserAddon/AOPanel", "UserAddon/AOPanelMod", "UserAddon/AOPanelModFetish"}) do
     test("panel already loaded: "..name, function()
         local f=fixture(name)
+        if name=="UserAddon/AOPanelModFetish" then
+            assert(f.buttonVisible)
+            f.form={GetChildUnchecked=function() return {GetChildUnchecked=function() return f.slot end} end}
+            f.tick()
+            assert(f.buttonVisible)
+            local function create(id)
+                f.slot={visible=true, refs=0, IsValid=function(w) return not w.dead end,
+                    GetInstanceId=function() return id end, IsVisible=function(w) return w.visible end,
+                    SetOnShowNotification=function(w,on) w.refs=w.refs+(on and 1 or -1) end}
+                f.tick()
+                assert(not f.buttonVisible and not f.dragEnabled and f.slot.refs==1)
+            end
+            create(1)
+            f.slot.visible=false
+            f.events.EVENT_WIDGET_SHOW_CHANGED({widget=f.slot})
+            assert(f.buttonVisible and f.dragEnabled)
+            f.slot.dead=true
+            create(2)
+            f.events.AOPANEL_START({})
+            assert(f.slot.refs==1 and #f.sent==2)
+            f.events.EVENT_ADDON_LOAD_STATE_CHANGED({name=name,state=ADDON_STATE_UNLOADING})
+            assert(f.buttonVisible and f.dragEnabled and f.slot.refs==0)
+            return
+        end
         assert(not f.buttonVisible and #f.sent==1)
         local p=f.sent[1]; assert(p.sysName=="StatsCopy" and p.param.header.val=="SC" and p.param.size==32)
     end)
